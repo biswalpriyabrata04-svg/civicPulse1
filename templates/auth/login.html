@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import logo, icon, csrf_field %}
+
+{% block title %}Sign in · CivicPulse{% endblock %}
+
+{% block content %}
+<section class="auth-page container">
+  <div class="auth-card">
+    <aside class="auth-aside">
+      <a class="brand" href="{{ url_for('main.index') }}">{{ logo(32) }}<span class="brand-text">Civic<b>Pulse</b></span></a>
+      <div class="auth-aside-body">
+        <h2>Know what's broken? Make it everyone's business.</h2>
+        <ul class="auth-points">
+          <li>{{ icon('check-circle', 19) }}<span>Photo-backed reports with exact localities</span></li>
+          <li>{{ icon('check-circle', 19) }}<span>Support votes that push issues up the queue</span></li>
+          <li>{{ icon('check-circle', 19) }}<span>A public timeline for every status change</span></li>
+        </ul>
+      </div>
+      <blockquote class="auth-quote">
+        “The pothole I reported was fixed in four days — and I could see every step.”
+        <span>Meera, Saheed Nagar</span>
+      </blockquote>
+    </aside>
+
+    <div class="auth-form">
+      <span class="eyebrow">{{ icon('user', 15) }} Welcome back</span>
+      <h1>Sign in to CivicPulse</h1>
+      <p class="muted">Report issues, support neighbours and follow fixes.</p>
+
+      {% if error %}
+      <div class="form-alert" role="alert">{{ icon('alert-circle', 17) }}<span>{{ error }}</span></div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('auth.login', next=next_target) if next_target else url_for('auth.login') }}" class="stack">
+        {{ csrf_field() }}
+        <label class="field">
+          <span>Email address</span>
+          <span class="input-wrap">
+            {{ icon('mail', 17) }}
+            <input type="email" name="email" value="{{ form.email }}" placeholder="you@example.com" autocomplete="email" required>
+          </span>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <span class="input-wrap">
+            {{ icon('lock', 17) }}
+            <input type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
+          </span>
+        </label>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Sign in {{ icon('arrow-right', 17) }}</button>
+      </form>
+
+      <p class="auth-switch">New here? <a href="{{ url_for('auth.register') }}">Create a free account</a></p>
+
+      <div class="demo-box">
+        <strong>{{ icon('info', 15) }} Demo accounts</strong>
+        <span>Citizen · <code>demo@civicpulse.app</code> / <code>Demo@1234</code></span>
+        <span>City desk · <code>admin@civicpulse.app</code> / <code>Admin@1234</code></span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
