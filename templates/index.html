@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon, avatar, cat_icon %}
+
+{% block title %}CivicPulse — Report it. Track it. Fix it.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">{{ icon('pulse', 16) }} Community-powered civic action</span>
+      <h1>Your street<br>deserves <span class="grad-text">better.</span></h1>
+      <p class="lead">
+        Report potholes, dark streetlights, overflowing bins and more. CivicPulse gives
+        every complaint a photo, a location, a status and an audit trail — so problems
+        actually get fixed.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('issues.new') if g.user else url_for('auth.register') }}">
+          Report an issue {{ icon('arrow-right', 18) }}
+        </a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('issues.index') }}">Explore reports</a>
+      </div>
+      <div class="trust">
+        <div class="avatar-stack">
+          {% for person in recent_users %}{{ avatar(person['name'], 34) }}{% endfor %}
+        </div>
+        <p><strong>{{ stats.citizens }} neighbours</strong> tracking <strong>{{ stats.total }} reports</strong> across {{ stats.areas }} areas.</p>
+      </div>
+    </div>
+
+    <div class="hero-panel-wrap">
+      <span class="float-chip float-chip-top">{{ icon('trend', 15) }} {{ stats.resolution_rate }}% resolution rate</span>
+      <div class="hero-panel">
+        <div class="panel-top">
+          <span class="live-label"><span class="live-dot"></span> Live community feed</span>
+          <span class="panel-hint">Last 3 reports</span>
+        </div>
+        <ul class="feed-list">
+          {% for item in feed %}
+          <li>
+            <span class="feed-icon cat-{{ item['category'] }}">{{ cat_icon(item['category'], 19) }}</span>
+            <a class="feed-body" href="{{ url_for('issues.detail', issue_id=item['id']) }}">
+              <span class="feed-title">{{ item['title'] }}</span>
+              <span class="feed-meta">{{ item['area'] }} · {{ item['created_at']|timeago }}</span>
+            </a>
+            <span class="pill status-{{ item['status'] }}">{{ status_meta[item['status']].label }}</span>
+          </li>
+          {% else %}
+          <li class="feed-empty">No active reports yet. <a href="{{ url_for('issues.new') }}">Be the first to report something.</a></li>
+          {% endfor %}
+        </ul>
+        <div class="panel-footer">
+          <div class="panel-stat"><strong>{{ stats.resolved }}</strong><span>issues resolved</span></div>
+          <div class="panel-divider"></div>
+          <div class="panel-stat"><strong>{{ stats.avg_days }} days</strong><span>avg. time to fix</span></div>
+        </div>
+      </div>
+      <span class="float-chip float-chip-bottom">{{ icon('shield', 15) }} Public status timeline</span>
+    </div>
+  </div>
+</section>
+
+<section class="container">
+  <div class="stat-strip">
+    <div class="stat-card">
+      <span class="stat-icon">{{ icon('file-text', 20) }}</span>
+      <div><strong>{{ stats.total }}</strong><span>Total reports</span></div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-good">{{ icon('check-circle', 20) }}</span>
+      <div><strong>{{ stats.resolved }}</strong><span>Resolved &amp; verified</span></div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-blue">{{ icon('users', 20) }}</span>
+      <div><strong>{{ stats.citizens }}</strong><span>Active citizens</span></div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-violet">{{ icon('pin', 20) }}</span>
+      <div><strong>{{ stats.areas }}</strong><span>Areas covered</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section container" id="how">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">{{ icon('sparkle', 15) }} How it works</span>
+      <h2>From “someone should fix that” to <span class="grad-text">fixed.</span></h2>
+    </div>
+    <p class="section-sub">Three steps. No paperwork, no phone tag, no lost complaints.</p>
+  </div>
+  <div class="steps">
+    <article class="step-card">
+      <span class="step-number">01</span>
+      <span class="step-icon">{{ icon('camera', 24) }}</span>
+      <h3>Report it with proof</h3>
+      <p>Snap a photo, drop the locality, pick a category and set the priority. Reports are public from the moment they're posted.</p>
+    </article>
+    <article class="step-card">
+      <span class="step-number">02</span>
+      <span class="step-icon">{{ icon('thumbs-up', 24) }}</span>
+      <h3>Rally your neighbours</h3>
+      <p>Support and comment on reports that affect you. Every support vote raises a report's visibility for the maintenance desk.</p>
+    </article>
+    <article class="step-card">
+      <span class="step-number">03</span>
+      <span class="step-icon">{{ icon('check-circle', 24) }}</span>
+      <h3>Track it to resolution</h3>
+      <p>Every status change lands on a public timeline with a note from the city desk — open, in progress, resolved, verified.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section container">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">{{ icon('pin', 15) }} Browse by category</span>
+      <h2>What needs attention near you?</h2>
+    </div>
+    <a class="text-link" href="{{ url_for('issues.index') }}">All reports {{ icon('arrow-right', 15) }}</a>
+  </div>
+  <div class="cat-grid">
+    {% for cat in category_breakdown %}
+    <a class="cat-tile cat-tile-{{ cat.slug }}" href="{{ url_for('issues.index', category=cat.slug) }}">
+      <span class="cat-tile-icon">{{ cat_icon(cat.slug, 24) }}</span>
+      <span class="cat-tile-label">{{ cat.label }}</span>
+      <span class="cat-tile-count">{{ cat.count }} report{{ 's' if cat.count != 1 else '' }}</span>
+      <span class="cat-tile-arrow">{{ icon('arrow-right', 16) }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if fixed %}
+<section class="section container">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">{{ icon('check-circle', 15) }} Proof it works</span>
+      <h2>Recently fixed</h2>
+    </div>
+    <a class="text-link" href="{{ url_for('issues.index', status='resolved') }}">All resolved {{ icon('arrow-right', 15) }}</a>
+  </div>
+  <div class="fixed-list">
+    {% for item in fixed %}
+    <a class="fixed-card" href="{{ url_for('issues.detail', issue_id=item['id']) }}">
+      <span class="fixed-thumb">
+        {% if item['image'] %}<img src="{{ url_for('static', filename=item['image']) }}" alt="" loading="lazy">{% else %}<span class="issue-media-fallback">{{ cat_icon(item['category'], 26) }}</span>{% endif %}
+      </span>
+      <span class="fixed-copy">
+        <span class="fixed-cat">{{ cat_map[item['category']].label }} · {{ item['area'] }}</span>
+        <strong>{{ item['title'] }}</strong>
+        <span class="fixed-meta">{{ icon('check', 14) }} Resolved {{ item['updated_at']|timeago }} · {{ item['vote_count'] }} supporters</span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section container">
+  <div class="insight-teaser">
+    <div class="insight-copy">
+      <span class="eyebrow">{{ icon('chart', 15) }} Live insights</span>
+      <h2>Numbers the whole neighbourhood can see.</h2>
+      <p>No hidden dashboards. Every category, status and response time is computed straight from the community database — the same data the city desk works from.</p>
+      <div class="insight-badges">
+        <span class="mini-badge">{{ icon('target', 15) }} {{ stats.resolution_rate }}% resolution</span>
+        <span class="mini-badge">{{ icon('clock', 15) }} {{ stats.avg_days }} day average</span>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('main.dashboard') }}">Open insights dashboard {{ icon('arrow-right', 16) }}</a>
+    </div>
+    <div class="insight-board">
+      {% set peak = (category_breakdown|map(attribute='count')|list|max) or 1 %}
+      {% for cat in (category_breakdown|sort(attribute='count', reverse=True))[:5] %}
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">{{ cat.label }}</span>
+        <span class="mini-bar-track"><span class="mini-bar-fill" style="width: {{ (cat.count / peak * 100)|round|int }}%"></span></span>
+        <span class="mini-bar-value">{{ cat.count }}</span>
+      </div>
+      {% endfor %}
+      <div class="insight-board-foot">
+        <span class="live-label"><span class="live-dot"></span> Live from SQLite</span>
+        <span class="panel-hint">Top 5 categories</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section container" id="builder">
+  <div class="builder-card">
+    <div class="builder-copy">
+      <span class="eyebrow">{{ icon('sparkle', 15) }} About the builder</span>
+      <h2>Built by <span class="grad-text">Biswal Priyabrata</span></h2>
+      <p>
+        CivicPulse is a full-stack, production-style project: a Flask application with secure
+        session auth, CSRF protection, photo uploads, search and filtering, a role-based admin
+        desk, and a live analytics dashboard. One portable codebase, zero external services —
+        clone it, run it, deploy it.
+      </p>
+      <dl class="builder-details">
+        <div><dt>Developer</dt><dd>{{ author_name }} · {{ author_role }}</dd></div>
+        <div><dt>Village</dt><dd>{{ author_village }}</dd></div>
+        <div><dt>Father</dt><dd>{{ author_father }}</dd></div>
+        <div><dt>Mother</dt><dd>{{ author_mother }}</dd></div>
+      </dl>
+      <div class="builder-role">
+        <span class="role-chip">{{ icon('user', 15) }} Full-stack developer</span>
+        <span class="role-chip">{{ icon('shield', 15) }} Secure by default</span>
+      </div>
+      <div class="tech-chips">
+        <span>Python</span><span>Flask</span><span>SQLite</span><span>Jinja2</span><span>Vanilla JS</span><span>Gunicorn</span>
+      </div>
+    </div>
+    <div class="builder-side">
+      <span class="builder-monogram">BP</span>
+      <pre class="code-snippet" aria-hidden="true"><code><span class="tk-kw">from</span> flask <span class="tk-kw">import</span> Flask, render_template
+
+app = Flask(__name__)
+
+<span class="tk-cm"># real issues, real fixes</span>
+<span class="tk-kw">@app</span>.get(<span class="tk-str">"/"</span>)
+<span class="tk-kw">def</span> <span class="tk-fn">home</span>():
+    <span class="tk-kw">return</span> render_template(<span class="tk-str">"index.html"</span>)</code></pre>
+      <span class="builder-caption">1 developer · 1 codebase · 0 external services</span>
+    </div>
+  </div>
+</section>
+
+<section class="container cta-band">
+  <div class="cta-inner">
+    <div>
+      <h2>Spotted something broken?</h2>
+      <p>Don't scroll past it. Two minutes and a photo is all it takes to put it on the map.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('issues.new') if g.user else url_for('auth.register') }}">
+        Report an issue {{ icon('arrow-right', 18) }}
+      </a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('main.dashboard') }}">See the data</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
