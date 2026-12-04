@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon %}
+
+{% block title %}Community reports · CivicPulse{% endblock %}
+
+{% block content %}
+<section class="page-head container">
+  <div class="page-head-copy">
+    <span class="eyebrow">{{ icon('file-text', 15) }} Community reports</span>
+    <h1>Everything the neighbourhood is watching</h1>
+    <p>Search by title or locality, filter by category and status, and sort by what needs the most attention.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('issues.new') }}">{{ icon('plus', 17) }} Report an issue</a>
+</section>
+
+<div class="container">
+  <form class="filter-bar" method="get" action="{{ url_for('issues.index') }}" role="search">
+    <label class="search-field">
+      <span class="sr-only">Search reports</span>
+      {{ icon('search', 18) }}
+      <input type="search" name="q" value="{{ search }}" placeholder="Search title, description or locality…" maxlength="120">
+    </label>
+    <label class="select-field">
+      <span class="sr-only">Category</span>
+      <select name="category">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat.slug }}" {{ 'selected' if active_category == cat.slug }}>{{ cat.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="select-field">
+      <span class="sr-only">Status</span>
+      <select name="status">
+        <option value="">Any status</option>
+        {% for key in status_order %}
+        <option value="{{ key }}" {{ 'selected' if active_status == key }}>{{ status_meta[key].label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="select-field">
+      <span class="sr-only">Sort by</span>
+      <select name="sort">
+        <option value="new" {{ 'selected' if sort == 'new' }}>Newest first</option>
+        <option value="top" {{ 'selected' if sort == 'top' }}>Most supported</option>
+        <option value="discussed" {{ 'selected' if sort == 'discussed' }}>Most discussed</option>
+        <option value="old" {{ 'selected' if sort == 'old' }}>Oldest first</option>
+      </select>
+    </label>
+    <button class="btn btn-primary" type="submit">Apply</button>
+    {% if filters %}<a class="btn btn-quiet" href="{{ url_for('issues.index') }}">Reset</a>{% endif %}
+  </form>
+
+  <div class="results-meta">
+    <p>
+      {% if pagination.total %}
+        Showing <strong>{{ pagination.start }}–{{ pagination.end }}</strong> of <strong>{{ pagination.total }}</strong> report{{ 's' if pagination.total != 1 else '' }}
+      {% else %}
+        No matching reports
+      {% endif %}
+      {% if search %}for “{{ search }}”{% endif %}
+    </p>
+    {% if active_category or active_status %}
+    <div class="active-filters">
+      {% if active_category %}<span class="filter-chip">{{ cat_map[active_category].label }}</span>{% endif %}
+      {% if active_status %}<span class="filter-chip">{{ status_meta[active_status].label }}</span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if issues %}
+  <div class="issue-grid">
+    {% for issue in issues %}
+      {% include "partials/issue_card.html" %}
+    {% endfor %}
+  </div>
+
+  {% if pagination.pages > 1 %}
+  <nav class="pagination" aria-label="Report pages">
+    {% if pagination.page > 1 %}
+      <a class="page-btn page-prev" href="{{ url_for('issues.index', page=pagination.page - 1, **filters) }}" aria-label="Previous page">{{ icon('arrow-left', 16) }}</a>
+    {% else %}
+      <span class="page-btn page-prev is-disabled">{{ icon('arrow-left', 16) }}</span>
+    {% endif %}
+    {% for p in pagination.window %}
+      {% if p == pagination.page %}
+        <span class="page-btn is-current" aria-current="page">{{ p }}</span>
+      {% else %}
+        <a class="page-btn" href="{{ url_for('issues.index', page=p, **filters) }}">{{ p }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if pagination.page < pagination.pages %}
+      <a class="page-btn page-next" href="{{ url_for('issues.index', page=pagination.page + 1, **filters) }}" aria-label="Next page">{{ icon('arrow-right', 16) }}</a>
+    {% else %}
+      <span class="page-btn page-next is-disabled">{{ icon('arrow-right', 16) }}</span>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state">
+    <span class="empty-icon">{{ icon('search', 30) }}</span>
+    <h2>Nothing matches that search</h2>
+    <p>Try a different locality, clear the filters, or be the first to report this issue.</p>
+    <div class="empty-actions">
+      <a class="btn btn-ghost" href="{{ url_for('issues.index') }}">Clear filters</a>
+      <a class="btn btn-primary" href="{{ url_for('issues.new') }}">{{ icon('plus', 16) }} Report an issue</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
