@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon, avatar %}
+
+{% block title %}Insights · CivicPulse{% endblock %}
+
+{% block content %}
+<section class="container page-head">
+  <div class="page-head-copy">
+    <span class="eyebrow">{{ icon('chart', 15) }} Live insights</span>
+    <h1>What the data says</h1>
+    <p>Every number here is computed live from the community database — the same source the city desk works from.</p>
+  </div>
+  <span class="live-chip"><span class="live-dot"></span> Live from SQLite</span>
+</section>
+
+<div class="container insights-wrap">
+  <div class="dash-stats">
+    <div class="dash-stat">
+      <span class="stat-icon">{{ icon('file-text', 19) }}</span>
+      <strong>{{ stats.total }}</strong><span>Total reports</span>
+    </div>
+    <div class="dash-stat">
+      <span class="stat-icon stat-icon-warn">{{ icon('alert-circle', 19) }}</span>
+      <strong>{{ stats.active }}</strong><span>Open / in progress</span>
+    </div>
+    <div class="dash-stat">
+      <span class="stat-icon stat-icon-good">{{ icon('check-circle', 19) }}</span>
+      <strong>{{ stats.resolved }}</strong><span>Resolved</span>
+    </div>
+    <div class="dash-stat">
+      <span class="stat-icon stat-icon-blue">{{ icon('target', 19) }}</span>
+      <strong>{{ stats.resolution_rate }}%</strong><span>Resolution rate</span>
+    </div>
+    <div class="dash-stat">
+      <span class="stat-icon stat-icon-violet">{{ icon('clock', 19) }}</span>
+      <strong>{{ stats.avg_days }}<small> days</small></strong><span>Avg. time to resolve</span>
+    </div>
+    <div class="dash-stat">
+      <span class="stat-icon stat-icon-good">{{ icon('thumbs-up', 19) }}</span>
+      <strong>{{ support_total }}</strong><span>Support votes</span>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <section class="card chart-card">
+      <div class="section-row">
+        <h2>Reports by category</h2>
+        <span class="muted small">{{ stats.total }} total</span>
+      </div>
+      <div class="bar-chart">
+        {% for row in by_category %}
+        <div class="bar-row">
+          <span class="bar-label">{{ row.label }}</span>
+          <span class="bar-track"><span class="bar-fill bar-cat-{{ row.slug }}" style="width: {{ row.pct }}%"></span></span>
+          <span class="bar-value">{{ row.count }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="section-row">
+        <h2>Status split</h2>
+        <span class="muted small">{{ stats.resolved }} fixed</span>
+      </div>
+      <div class="donut-wrap">
+        <div class="donut" style="background: conic-gradient({{ donut_css }});">
+          <div class="donut-hole">
+            <strong>{{ stats.resolution_rate }}%</strong>
+            <span>resolved</span>
+          </div>
+        </div>
+        <ul class="legend">
+          {% for item in legend %}
+          <li>
+            <span class="legend-dot" style="background: {{ item.color }}"></span>
+            <span class="legend-label">{{ item.label }}</span>
+            <strong>{{ item.count }}</strong>
+            <span class="muted small">{{ item.pct }}%</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="dash-grid dash-grid-3">
+    <section class="card chart-card">
+      <div class="section-row"><h2>Most reported areas</h2></div>
+      <div class="bar-chart bar-chart-compact">
+        {% for area in top_areas %}
+        <div class="bar-row">
+          <span class="bar-label">{{ area['area'] }}</span>
+          <span class="bar-track"><span class="bar-fill bar-fill-neutral" style="width: {{ area['pct'] }}%"></span></span>
+          <span class="bar-value">{{ area['total'] }}</span>
+        </div>
+        {% else %}
+        <p class="muted small">No area data yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="section-row"><h2>Top contributors</h2></div>
+      <ul class="contributors">
+        {% for person in top_contributors %}
+        <li>
+          <span class="rank">{{ loop.index }}</span>
+          {{ avatar(person['name'], 34) }}
+          <div class="contrib-copy">
+            <strong>{{ person['name'] }}</strong>
+            <span class="muted small">{{ person['reports'] }} report{{ 's' if person['reports'] != 1 else '' }} · {{ person['supports'] }} supports received</span>
+          </div>
+        </li>
+        {% else %}
+        <li class="empty-inline">No contributors yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card chart-card">
+      <div class="section-row"><h2>Recent activity</h2></div>
+      <ul class="activity-list">
+        {% for event in activity %}
+        <li>
+          <span class="activity-dot status-{{ event['new_status'] }}"></span>
+          <div>
+            <p><a href="{{ url_for('issues.detail', issue_id=event['issue_id']) }}">{{ event['title'] }}</a> moved to
+              <span class="pill status-{{ event['new_status'] }}">{{ status_meta[event['new_status']].label }}</span></p>
+            <span class="muted small">{{ event['actor'] or 'CivicPulse' }} · {{ event['created_at']|timeago }}</span>
+          </div>
+        </li>
+        {% else %}
+        <li class="empty-inline">No status updates yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <p class="dash-note">
+    {{ icon('info', 15) }}
+    <span>{{ contributors }} citizens have filed reports · {{ support_total }} support votes recorded · data seeded on first run and updated live.</span>
+  </p>
+</div>
+{% endblock %}
