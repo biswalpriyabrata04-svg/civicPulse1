@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon %}
+
+{% block title %}{{ code }} · {{ title }} · CivicPulse{% endblock %}
+
+{% block content %}
+<section class="error-page container">
+  <div class="error-card">
+    <span class="error-code">{{ code }}</span>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('main.index') }}">{{ icon('arrow-left', 16) }} Back to home</a>
+      <a class="btn btn-ghost" href="{{ url_for('issues.index') }}">Browse reports</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
