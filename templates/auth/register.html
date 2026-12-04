@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import logo, icon, csrf_field %}
+
+{% block title %}Create your account · CivicPulse{% endblock %}
+
+{% block content %}
+<section class="auth-page container">
+  <div class="auth-card">
+    <aside class="auth-aside">
+      <a class="brand" href="{{ url_for('main.index') }}">{{ logo(32) }}<span class="brand-text">Civic<b>Pulse</b></span></a>
+      <div class="auth-aside-body">
+        <h2>Your neighbourhood, with receipts.</h2>
+        <ul class="auth-points">
+          <li>{{ icon('check-circle', 19) }}<span>Post issues with photos and precise locations</span></li>
+          <li>{{ icon('check-circle', 19) }}<span>Back the reports that matter to your street</span></li>
+          <li>{{ icon('check-circle', 19) }}<span>Watch the public status timeline close the loop</span></li>
+        </ul>
+      </div>
+      <blockquote class="auth-quote">
+        “It felt good to see the broken manhole outside the school finally get a new cover.”
+        <span>Aarav, Unit 8</span>
+      </blockquote>
+    </aside>
+
+    <div class="auth-form">
+      <span class="eyebrow">{{ icon('sparkle', 15) }} Join the community</span>
+      <h1>Create your account</h1>
+      <p class="muted">Free, takes a minute, and your reports stay public.</p>
+
+      <form method="post" action="{{ url_for('auth.register') }}" class="stack" novalidate>
+        {{ csrf_field() }}
+        <label class="field {{ 'has-error' if errors.name }}">
+          <span>Full name</span>
+          <span class="input-wrap">
+            {{ icon('user', 17) }}
+            <input type="text" name="name" value="{{ form.name }}" placeholder="Your name" maxlength="60" autocomplete="name" required>
+          </span>
+          {% if errors.name %}<span class="field-error">{{ errors.name }}</span>{% endif %}
+        </label>
+        <label class="field {{ 'has-error' if errors.email }}">
+          <span>Email address</span>
+          <span class="input-wrap">
+            {{ icon('mail', 17) }}
+            <input type="email" name="email" value="{{ form.email }}" placeholder="you@example.com" autocomplete="email" required>
+          </span>
+          {% if errors.email %}<span class="field-error">{{ errors.email }}</span>{% endif %}
+        </label>
+        <div class="form-grid">
+          <label class="field {{ 'has-error' if errors.password }}">
+            <span>Password</span>
+            <span class="input-wrap">
+              {{ icon('lock', 17) }}
+              <input type="password" name="password" placeholder="8+ characters" minlength="8" autocomplete="new-password" required>
+            </span>
+            {% if errors.password %}<span class="field-error">{{ errors.password }}</span>{% endif %}
+          </label>
+          <label class="field {{ 'has-error' if errors.confirm }}">
+            <span>Confirm password</span>
+            <span class="input-wrap">
+              {{ icon('lock', 17) }}
+              <input type="password" name="confirm" placeholder="Repeat password" autocomplete="new-password" required>
+            </span>
+            {% if errors.confirm %}<span class="field-error">{{ errors.confirm }}</span>{% endif %}
+          </label>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Create account {{ icon('arrow-right', 17) }}</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in instead</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
