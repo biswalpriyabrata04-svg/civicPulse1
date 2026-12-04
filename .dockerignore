@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+data/
+static/uploads/*
+!static/uploads/.gitkeep
+venv/
+.venv/
+.env
+.git/
+.gitignore
+shots/
+test.png
+*.txt
+!requirements.txt
+node_modules/
