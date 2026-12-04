@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="PARKS &amp; TREES">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12301C"/>
+      <stop offset="1" stop-color="#08150D"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.8" cy="0.15" r="0.65">
+      <stop offset="0" stop-color="#4ADE80" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#4ADE80" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#glow)"/>
+  <g fill="none" stroke="#4ADE80" opacity="0.18" stroke-width="2">
+    <circle cx="1010" cy="150" r="70"/>
+    <circle cx="1010" cy="150" r="130"/>
+    <circle cx="1010" cy="150" r="190"/>
+    <circle cx="1010" cy="150" r="250"/>
+  </g>
+  <g transform="translate(96 210) scale(11)" fill="none" stroke="#4ADE80" stroke-width="1.4"
+     stroke-linecap="round" stroke-linejoin="round" opacity="0.95"><path d="M12 21v-6"/><path d="M12 3 6.5 12h11L12 3z"/><path d="M12 9l-4.5 7h9L12 9z"/></g>
+  <text x="96" y="552" font-family="Segoe UI, Arial, sans-serif" font-size="20"
+        letter-spacing="7" fill="#9FB3CE" opacity="0.85">CIVICPULSE · COMMUNITY REPORT</text>
+  <text x="96" y="608" font-family="Segoe UI, Arial, sans-serif" font-size="40"
+        font-weight="600" letter-spacing="1" fill="#EAF2FF">PARKS &amp; TREES</text>
+</svg>
