@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import icon, avatar, cat_icon %}
+
+{% block title %}Your profile · CivicPulse{% endblock %}
+
+{% block content %}
+<section class="container profile-page">
+  <div class="profile-head card">
+    <div class="profile-id">
+      {{ avatar(g.user['name'], 74) }}
+      <div>
+        <span class="eyebrow">{{ icon('user', 15) }} Your account</span>
+        <h1>{{ g.user['name'] }}</h1>
+        <p class="muted">{{ g.user['email'] }}</p>
+      </div>
+    </div>
+    <div class="profile-role">
+      <span class="role-chip">
+        {{ icon('shield', 15) if g.user['role'] == 'admin' else icon('users', 15) }}
+        {{ 'City administrator' if g.user['role'] == 'admin' else 'Citizen reporter' }}
+      </span>
+      <span class="muted small">Joined {{ g.user['created_at']|nicedate }}</span>
+    </div>
+  </div>
+
+  <div class="profile-stats">
+    <div class="stat-card">
+      <span class="stat-icon">{{ icon('file-text', 20) }}</span>
+      <div><strong>{{ stats.reports }}</strong><span>Reports filed</span></div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-good">{{ icon('thumbs-up', 20) }}</span>
+      <div><strong>{{ stats.supports_received }}</strong><span>Supports received</span></div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon stat-icon-blue">{{ icon('message', 20) }}</span>
+      <div><strong>{{ stats.comments }}</strong><span>Comments posted</span></div>
+    </div>
+  </div>
+
+  <section class="profile-section">
+    <div class="section-head section-head-tight">
+      <div>
+        <span class="eyebrow">{{ icon('file-text', 15) }} Your reports</span>
+        <h2>Things you've put on the map</h2>
+      </div>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('issues.new') }}">{{ icon('plus', 15) }} Report an issue</a>
+    </div>
+    {% if mine %}
+    <div class="issue-grid">
+      {% for issue in mine %}
+        {% include "partials/issue_card.html" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">{{ icon('camera', 30) }}</span>
+      <h2>No reports yet</h2>
+      <p>Spotted a pothole, dark street or overflowing bin? Put it on the map in two minutes.</p>
+      <a class="btn btn-primary" href="{{ url_for('issues.new') }}">{{ icon('plus', 16) }} Report your first issue</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="profile-section">
+    <div class="section-head section-head-tight">
+      <div>
+        <span class="eyebrow">{{ icon('thumbs-up', 15) }} Your backing</span>
+        <h2>Reports you support</h2>
+      </div>
+      <span class="muted small">{{ supported|length }} backed</span>
+    </div>
+    {% if supported %}
+    <ul class="support-list">
+      {% for issue in supported %}
+      <li>
+        <span class="support-icon cat-{{ issue['category'] }}">{{ cat_icon(issue['category'], 18) }}</span>
+        <div class="support-copy">
+          <a href="{{ url_for('issues.detail', issue_id=issue['id']) }}">{{ issue['title'] }}</a>
+          <span class="muted small">{{ issue['area'] }} · supported {{ issue['supported_at']|timeago }}</span>
+        </div>
+        <span class="pill status-{{ issue['status'] }}">{{ status_meta[issue['status']].label }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-inline-card">
+      <p>You haven't backed any reports yet. <a href="{{ url_for('issues.index') }}">Browse the neighbourhood</a> and support the fixes you care about.</p>
+    </div>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}
